@@ -1,0 +1,23 @@
+{%- liquid
+  assign slides = section.blocks | where: 'type', 'slide'
+-%}
+<section class="pl-hero" id="{{ section.settings.anchor | default: 'top' }}">
+  <div class="pl-hero__grid" data-purelane-slider>
+    <div>
+      {% if section.settings.kicker != blank %}<p class="pl-kicker">{{ section.settings.kicker }}</p>{% endif %}
+      <h1 class="pl-hero__title">{{ section.settings.heading | newline_to_br | replace: '[accent]', '<em>' | replace: '[/accent]', '</em>' }}</h1>
+      <p class="pl-lede">{{ section.settings.copy }}</p>
+      <div class="pl-hero__actions">
+        {% if section.settings.primary_label != blank %}<a class="pl-button pl-button--primary" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label }}</a>{% endif %}
+        {% if section.settings.secondary_label != blank %}<a class="pl-button pl-button--ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>{% endif %}
+      </div>
+    </div>
+    <div class="pl-hero__media">
+      {% for block in slides %}<div data-slide {{ block.shopify_attributes }}>{% if block.settings.product.featured_image %}{{ block.settings.product.featured_image | image_url: width: 1000 | image_tag: class: 'pl-hero__image', loading: 'eager', widths: '360,540,720,1000' }}{% elsif block.settings.image %}{{ block.settings.image | image_url: width: 1000 | image_tag: class: 'pl-hero__image', loading: 'eager' }}{% else %}<div class="pl-hero__empty" aria-label="Add a product or image in the theme editor"></div>{% endif %}</div>{% endfor %}
+      {% if slides.size > 1 %}<div class="pl-hero__dots">{% for block in slides %}<button type="button" aria-label="Show slide {{ forloop.index }}" data-slide-to aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}</div>{% endif %}
+    </div>
+  </div>
+</section>
+{% schema %}
+{"name":"Purelane hero","settings":[{"type":"text","id":"anchor","label":"Anchor","default":"top"},{"type":"text","id":"kicker","label":"Eyebrow"},{"type":"textarea","id":"heading","label":"Heading","default":"Clean\nThat\n[accent]Lasts[/accent]"},{"type":"textarea","id":"copy","label":"Copy","default":"Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."},{"type":"text","id":"primary_label","label":"Primary button","default":"Shop now"},{"type":"url","id":"primary_link","label":"Primary link"},{"type":"text","id":"secondary_label","label":"Secondary button","default":"How it works"},{"type":"url","id":"secondary_link","label":"Secondary link"}],"blocks":[{"type":"slide","name":"Product slide","settings":[{"type":"product","id":"product","label":"Product"},{"type":"image_picker","id":"image","label":"Fallback image"}]}],"presets":[{"name":"Purelane hero","blocks":[{"type":"slide"}]}]}
+{% endschema %}
